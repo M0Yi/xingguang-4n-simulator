@@ -1,0 +1,18 @@
+{
+  "name": "xingguang-4n-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Interactive, non-official desktop laser engraver illustration in Three.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node check_run.mjs"
+  },
+  "dependencies": {
+    "three": "0.175.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

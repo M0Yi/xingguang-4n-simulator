@@ -1,0 +1,11 @@
+import {build} from 'esbuild';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+const options={entryPoints:['viewer.js'],platform:'browser',bundle:true,format:'iife',minify:true,write:false,target:'es2020',legalComments:'inline'};
+const {outputFiles}=await build(options);
+const template=await readFile('template.html','utf8');
+const license=await readFile('node_modules/three/LICENSE','utf8');
+const script=outputFiles[0].text.replaceAll('</script','<\\/script');
+await mkdir('docs',{recursive:true});
+await writeFile('docs/index.html',template.replace('/*APP*/',()=>'/*\n'+license+'\n*/\n'+script));
+await writeFile('docs/.nojekyll','');
+console.log('Built docs/index.html');

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星光 4N · 3D 拼装与运行演示</title>
+<meta name="description" content="三维互动演示，查看雕刻机装配、双轴运动、线束弯曲和模拟雕刻。">
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#202429;--orange:#f56621;--dark:#23272b;--line:#e6e7e9;--muted:#767c83;--pale:#fff3e9;--mono:"SFMono-Regular","Menlo",monospace}
+*{box-sizing:border-box}body{margin:0;font-size:14px;background:#fff}button,a,select,input{color:inherit;font:inherit}button,a,.sel{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;text-decoration:none;border:0;background:none;transition:background .18s,color .18s,box-shadow .18s}button{padding:0;white-space:nowrap}button:hover,a:hover,.sel:hover{background:#edf0f2}button:disabled{opacity:.34;cursor:default;background:none}button:active:not(:disabled){transform:scale(.97)}button:focus-visible,a:focus-visible,input:focus-visible,.sel:focus-within{outline:3px solid #ff9758;outline-offset:3px}svg{width:19px;height:19px;display:block;flex:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,24vw,385px);grid-template-rows:74px minmax(0,1fr) 86px;grid-template-areas:"head head" "view side" "play side";overflow:hidden}
+header{grid-area:head;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);z-index:1;background:white}
+.logo{height:36px;width:36px;color:var(--orange);stroke:none}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;letter-spacing:-.8px;font-weight:760}
+.sep{height:21px;border-left:1px solid #d9dde0}
+h1,h2,h3,p{margin:0}h1{font-weight:500;font-size:16px;color:#545960;letter-spacing:.2px}
+.spacer{flex:1}.link{height:36px;padding:0 10px;border-radius:8px;font-weight:500}
+.link svg{width:17px;height:17px}.sel{font-size:13px;font-weight:600;position:relative;height:34px;border:1px solid #dedfe2;border-radius:8px;padding:0 11px;gap:10px}.sel svg{width:14px}.sel select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+main{grid-area:view;isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 51% 42%,#fbfbfa 0%,#f2f3f4 55%,#e8eaec 110%)}
+#scene{position:absolute;inset:0;touch-action:none;cursor:grab;width:100%;height:100%;outline:none}#scene:active{cursor:grabbing}
+.toolbar{position:absolute;top:23px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:8px}
+.toolbar>*{pointer-events:auto}.panel{background:rgba(255,255,255,.96);border:1px solid #dfe2e5;border-radius:12px;box-shadow:0 2px 5px #23314208,0 8px 24px #23314204}
+.modes,.tools{display:flex;align-items:center;gap:3px;padding:4px}
+.modes button,.tools button{padding:0 15px;height:35px;border-radius:8px;font-size:13px;font-weight:500;gap:7px}
+.modes svg,.tools svg{width:17px;height:17px}
+.modes button[aria-pressed=true]{background:var(--dark);color:#fff;box-shadow:0 2px 4px #0001}
+.tools{gap:0}.tools button{padding:0 11px;color:#555e68}.tools [aria-pressed=true]{color:#df550f;background:var(--pale)}.tools .sep{height:16px;margin:0 4px}.tools #full{padding:0;width:34px}
+.zoom{position:absolute;bottom:24px;right:24px;display:grid;gap:2px;padding:4px}
+.zoom button{width:35px;height:35px;border-radius:7px;color:#434951}
+.zoom hr{width:22px;height:1px;background:var(--line);border:none;margin:1px auto}
+#axes{position:absolute;left:20px;bottom:16px;width:83px;height:83px;pointer-events:none}
+.hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:17px;white-space:nowrap;color:#697078;pointer-events:none;font-size:12px}
+.hint span{display:flex;align-items:center;gap:5px}.hint svg{width:15px;height:15px}
+#lines,#tags{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#lines{stroke-width:1.2}#tags button{position:absolute;font-size:12px;font-weight:550;letter-spacing:.25px;border:1px solid #dadee1;padding:7px 11px;color:#383d41;background:#fffffff7;white-space:nowrap;box-shadow:0 3px 8px #2938450a;border-radius:7px;pointer-events:auto}
+#tags button:hover{color:#d64a08;border-color:var(--orange)}
+#tags button.selected{background:#25282b;color:white;border-color:#25282b}
+#spread,#inspect{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);height:49px;display:flex;gap:13px;align-items:center;padding:0 16px;font-size:13px;white-space:nowrap}
+#spread output{width:33px;font-family:var(--mono);font-size:12px}#spread input{accent-color:var(--orange);width:clamp(110px,12vw,220px);cursor:pointer}
+#inspect{bottom:25px;padding:0 10px 0 16px}#inspect b{font-weight:600}#inspect em{font-style:normal;color:#80868a;font-size:11px}#inspect button{padding:5px;border-radius:6px;font-size:12px}#inspect button svg{height:14px;width:14px}
+#jump{color:#d14d10}
+aside{grid-area:side;display:flex;flex-direction:column;min-height:0;border-left:1px solid #dfe2e5;background:white;z-index:1}
+.sidehead{display:flex;align-items:center;padding:26px 24px 18px;gap:10px}
+.sidehead h2{font-size:19px;font-weight:650;letter-spacing:-.4px}.count{font-size:12px;color:#72777d;font-weight:500}
+#steps{overflow-y:auto;scrollbar-width:thin;padding:0 14px;flex:1 1 auto;display:flex;flex-direction:column;gap:3px;scroll-padding:8px}
+.step{border-radius:11px;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;position:relative;border:1px solid transparent;max-height:106px;min-height:67px}
+.step:has(.detail:not([hidden])){max-height:none;flex-grow:0}
+.step>button{width:100%;justify-content:flex-start;text-align:left;padding:8px 10px;gap:12px;flex:1;border-radius:10px}
+.step>button:hover{background:#f6f7f8}
+.step>button .num{color:#8c939a;font:500 12px var(--mono);min-width:17px;display:grid;place-items:center}.num svg{color:#dd5a19;width:16px}
+.thumb{flex:none;width:57px;height:54px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:linear-gradient(145deg,#f6f7f8,#ecedef)}
+.thumb canvas{width:100%;height:100%;object-fit:contain}
+.step .words{display:flex;flex-direction:column;gap:5px}
+.step .words b{font-size:14px;font-weight:600}.words small{font-size:12px;color:#787e85}
+.arr{margin-left:auto;width:15px;height:15px;color:#a6aaaf}
+.active{border-color:#ffc6a5;background:#fff5ed}.active>button:hover{background:#ffefe5}
+.active .num,.active .arr{color:#df5716!important}
+.active .thumb{background:#ffe6d2}
+.detail{font-size:13px;line-height:1.65;color:#654a3b;padding:0 14px 12px 39px;white-space:normal}
+.sidefoot{border-top:1px solid var(--line);padding:19px 24px 20px;display:flex;align-items:center;gap:9px;margin-top:14px}
+.sidefoot>svg{width:18px;color:#636a72}.sidefoot>div{display:grid;gap:4px}.sidefoot b{font-weight:550;font-size:13px}.sidefoot small{color:var(--muted);font-size:11px}
+.switch{width:36px;height:21px;border-radius:20px;background:#b8bfc6;position:relative;margin-left:auto}.switch:after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:white;transition:transform .2s}.switch[aria-checked=true]{background:var(--orange)}.switch[aria-checked=true]:after{transform:translateX(15px)}
+footer{grid-area:play;border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 28px;background:#fff}
+#play{background:var(--orange);border-radius:10px;color:#fff;font-weight:600;height:44px;min-width:128px;font-size:14px;box-shadow:0 2px 4px #b2450f12}
+#play:hover{background:#e05313}#play svg{fill:currentColor;width:16px;height:16px;stroke-width:1}
+.controls{display:flex;gap:3px}.icon{width:34px;height:35px;border-radius:7px}.icon svg{width:18px}
+#timeline{position:relative;flex:1;cursor:pointer;min-width:65px;height:40px;display:flex;align-items:center}
+.tracks{display:flex;gap:4px;width:100%;pointer-events:none}.tracks i{flex:1;height:5px;border-radius:3px;background:linear-gradient(to right,var(--orange) var(--val),#e3e6e9 var(--val))}
+#seek{appearance:none;border:0;position:absolute;inset:0;opacity:0;margin:0;width:100%;cursor:pointer;touch-action:pan-y}#timeline:focus-within{outline:2px solid #ffc099;border-radius:6px}
+#handle{width:14px;height:14px;position:absolute;top:13px;transform:translateX(-50%);border-radius:50%;background:white;box-shadow:0 1px 3px #5f32162b;border:3px solid var(--orange);pointer-events:none}
+#progress{display:flex;align-items:baseline;gap:5px;font:12px var(--mono);color:var(--muted)}#progress b{color:var(--dark);font-size:14px}.speed{font-size:13px;border:none;background:#f5f6f7;height:33px;font-variant-numeric:tabular-nums;gap:7px}
+dialog{width:min(485px,92vw);border:0;border-radius:20px;padding:26px 29px;color:var(--dark);box-shadow:0 20px 80px #0002}dialog::backdrop{background:#18253158;backdrop-filter:blur(3px)}dialog h2{font-size:21px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}dialog h3{margin-top:18px;margin-bottom:5px;font-size:14px}dialog p{color:#596069;line-height:1.8;font-size:13px}dialog a{color:#cf4b0b;font-weight:550}dialog a svg{width:14px;height:14px}dialog .foot{padding-top:15px;border-top:1px solid var(--line);margin-top:18px}
+[hidden]{display:none!important}#loader{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;color:#71757a;font-size:14px;padding:20px;text-align:center}#mobileInfo{display:none}
+#app.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "play"}#app.wide aside{display:none}
+@media(min-width:1500px){.step .words b{font-size:15px}.thumb{width:64px;height:60px}.step>button{gap:16px}.step{min-height:86px}}
+@media(max-height:820px) and (min-width:841px){#app{grid-template-rows:62px minmax(0,1fr) 70px}.sidehead{padding:17px 23px 10px}.sidefoot{padding:13px 23px;margin-top:8px}.step{min-height:57px}.step>button{padding:5px 10px}.thumb{width:49px;height:45px}.toolbar{top:17px}.zoom{bottom:18px}.hint{bottom:19px}}
+@media(max-width:1100px){#app{grid-template-columns:minmax(0,1fr) 288px}.step>button{gap:9px;padding-left:7px}.thumb{width:46px;height:45px}.step .words b{font-size:13px}.words small{font-size:11px}#steps{padding:0 11px}footer{gap:11px;padding:0 20px}header{gap:12px;padding:0 20px}.toolbar{left:16px;right:16px}.modes button,.tools button{padding:0 10px}.zoom{right:16px}}
+@media(max-width:840px){
+ #app{grid-template-columns:100%;grid-template-rows:58px minmax(0,1fr) 62px auto;grid-template-areas:"head" "view" "play" "side"}
+ header{padding:0 14px;gap:10px}h1,header .sep,.link span{display:none}.brand{font-size:19px;gap:7px}.logo{width:30px;height:30px}.link{padding:0 5px}.link svg{width:20px;height:20px}.sel{height:31px;font-size:12px;gap:6px;padding:0 8px}
+ aside{border-left:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .sidehead{padding:12px 16px 8px;gap:7px}.sidehead h2{font-size:15px}.sidehead .count{font-size:11px}
+ #steps{flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 12px 12px;gap:8px}
+ .step{flex:0 0 115px;max-height:none;min-height:0;border-color:#eceef0}
+ .step>button{display:flex;flex-direction:column;gap:5px;text-align:center;justify-content:center;padding:6px 3px}
+ .step .words b{font-size:12px;font-weight:550}.step .words small,.arr,.detail{display:none}.step>button .num{font-size:10px;position:absolute;left:6px;top:8px}.step.active{border-color:#ff9958}
+ .thumb,.active .thumb{background:none;width:54px;height:41px}.sidefoot{position:absolute;border:0;margin:0;padding:0;align-self:flex-end;margin-top:12px;right:17px;gap:7px}.sidefoot svg,.sidefoot small{display:none}.sidefoot b{font-size:11px}.switch{width:32px;height:18px}.switch:after{width:12px;height:12px}.switch[aria-checked=true]:after{transform:translateX(14px)}
+ #mobileInfo:not([hidden]){display:block;color:#595f64;padding:0 16px 8px;font-size:12px;line-height:1.6;min-height:48px}
+ .toolbar{top:12px;left:12px;right:12px}.modes button,.tools button{font-size:12px;gap:4px;height:31px;padding:0 10px}.modes svg,.tools svg{width:15px;height:15px}.modes,.tools,.zoom{padding:3px;border-radius:10px}
+ .zoom{right:12px;bottom:12px}.zoom button{width:28px;height:28px}.zoom svg{width:16px;height:16px}
+ #axes{width:64px;height:64px;left:8px;bottom:6px}.hint{display:none}
+ footer{padding:0 13px;gap:10px}#play{min-width:98px;font-size:13px;height:38px}.controls{gap:0}.icon{width:30px}.icon svg{width:16px}#progress{font-size:11px;gap:2px}#progress b{font-size:12px}.tracks{gap:2px}
+ #spread,#inspect{font-size:12px;gap:8px;height:38px;padding:0 8px;bottom:13px}
+ #tags button{font-size:11px;padding:5px 7px}.tools #full{width:30px}
+}
+@media(max-width:540px){.tools button span,.modes svg,#inspect em{display:none}.tools button{padding:0 8px}#play{min-width:39px}#play span{display:none}.sel.speed{padding:0 6px;font-size:11px;gap:3px}.sel.speed svg{width:12px}.toolbar{gap:3px}.modes button{padding:0 9px}#inspect{left:48%;gap:4px}#spread input{width:90px}#tags button{font-size:10px;padding:5px}.zoom button{width:28px}#app.wide{grid-template-rows:58px minmax(0,1fr) 62px}}
+@media(max-height:660px) and (max-width:840px){#app{grid-template-rows:48px minmax(0,1fr) 50px auto}.sidehead,.sidefoot,.thumb{display:none}.step>button .num{position:static}.step>button{flex-direction:row}.step{flex-basis:130px}#steps{padding:8px 10px}#mobileInfo:not([hidden]){padding:8px 13px 0;min-height:0}.zoom button:nth-child(-n+2),.zoom hr{display:none}}
+@media(max-height:470px) and (orientation:landscape){#app,#app.wide{grid-template-rows:0 minmax(0,1fr) 49px;grid-template-areas:"head" "view" "play";grid-template-columns:100%}header,aside,.hint{display:none}.toolbar{top:6px}.modes button,.tools button{font-size:11px;padding:0 7px;height:26px}#play{height:34px}}
+#driveTools,#pcbTools{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:1}
+#pcbTools button[aria-pressed=true]{background:var(--dark);color:#fff}
+#design{width:min(95vw,1100px);padding:18px 24px}
+#design h2{font-size:17px;margin-bottom:12px}#eda{display:block;width:100%;max-height:67dvh;background:black;object-fit:contain;border-radius:9px;margin-bottom:10px}
+#edaver{color:#b44612}
+@media(max-width:1020px){.modes button{padding:0 9px}.tools button span{display:none}}
+@media(max-width:650px){.modes button{padding:0 8px;font-size:12px}.toolbar .modes svg{display:none}.tools button{padding:0 7px}#pcbTools button{padding:0 7px}#design{padding:14px}}
+@media(max-width:420px){.toolbar{left:7px;right:7px}.toolbar .modes button{padding:0 6px}.tools .sep{margin:0 1px}.tools button{padding:0 5px}#driveTools,#pcbTools{bottom:15px}#driveTools button,#pcbTools button{padding:0 5px}.toolbar .modes{gap:1px}}
+@media(max-width:345px){#axes{display:none}.tools #full,.tools .sep{display:none}.toolbar .modes button{padding:0 5px}}
+#app.driving #progress{min-width:60px;justify-content:flex-end}
+#app.driving .tracks{gap:0}
+#app.driving .tracks i{border-radius:0}
+#app.driving #play{min-width:124px}
+@media(max-width:1100px){.toolbar .modes button{padding:0 8px}}
+@media(max-width:680px){.toolbar .modes button{padding:0 6px}.toolbar .modes svg{display:none}}
+@media(max-width:540px){#app.driving #play{min-width:39px}#app.driving #progress{min-width:auto}}
+@media(max-width:400px){.toolbar .modes button{padding:0 5px}.toolbar .tools button{padding:0 4px}.toolbar .tools #full{width:26px}}
+@media(max-width:368px){.toolbar .tools #full,.toolbar .tools .sep{display:none}.toolbar .modes button{padding:0 4px}.toolbar .tools button{padding:0 3px}}
+#driveTools,#pcbTools{white-space:nowrap}
+@media(max-width:480px){#driveTools button,#pcbTools button{font-size:11px;padding:0 6px}#pcbTools svg{display:none}#app.driving #inspect em{display:block;font-size:10px}#app.driving #inspect{max-width:95vw;gap:3px}#app.driving #inspect b{font-size:11px}}
+@media(max-width:379px){#driveTools button,#pcbTools button{padding:0 4px}#app.driving #inspect{flex-wrap:wrap;justify-content:center;height:auto;width:max-content;padding:4px 7px}#app.driving #inspect em{order:4;width:100%;text-align:center}}
+#run:not([aria-pressed=true]) svg{color:#e95811}
+#runTools{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:1;white-space:nowrap}
+#runPanel{padding:25px 23px 22px;gap:21px;overflow:auto}
+.runTitle,.runSettings>div,.stats>div,.plotKey{display:flex;align-items:center;justify-content:space-between}
+.runTitle h2{font-weight:650;font-size:19px}
+#phase{font-size:12px;color:#b0490d;background:#fff1e7;border-radius:6px;padding:5px 9px}
+.patterns{display:flex;gap:3px;background:#f0f2f4;padding:4px;border-radius:10px}
+.patterns button{height:33px;flex:1;color:#585e65;font-weight:550;font-size:13px;border-radius:7px}
+.patterns button[aria-pressed=true]{background:white;color:#202429;box-shadow:0 1px 5px #14212b1c}
+#toolpath{display:block;width:100%;height:auto;border:1px solid #e5e8ea;border-radius:11px}
+.plotKey{margin-top:12px;font-size:11px;color:#666f77;justify-content:space-around}
+.plotKey span{display:flex;align-items:center;gap:5px}
+.plotKey span:before{content:"";display:block;width:13px;height:2px;background:#252d34}
+.plotKey span:nth-child(2):before{background:#b2bac2}#runPanel.marking .plotKey span:last-child:before{background:#ef5521}.plotKey span:last-child:before{background:#45759c;width:7px;height:7px;border-radius:50%}
+.stats{font-size:13px;color:#67707a;border-top:1px solid var(--line);padding-top:11px}
+.stats>div{min-height:37px;gap:6px}.stats b{font-weight:550;color:#363c42}
+#coordinates,#elapsed{font:12px var(--mono);white-space:pre}
+#powerState,#fanState{display:inline-flex;align-items:center;gap:7px}
+#powerState:before,#fanState:before{content:"";width:7px;height:7px;border-radius:50%;background:#a8b0b7}
+#powerState.on:before{background:#f44321;box-shadow:0 0 0 3px #fff0e9}
+#fanState.on:before{background:#219670;box-shadow:0 0 0 3px #e5f7ee}
+.runSettings{border-top:1px solid var(--line);padding-top:19px;margin-top:auto}
+.runSettings b{font-size:13px;font-weight:550}.runSettings p{font-size:12px;color:#737a81;line-height:1.75;margin-top:13px}
+@media(max-width:1220px){.toolbar .modes button{padding:0 9px}.toolbar .tools button span{display:none}}
+@media(max-width:960px){.toolbar .modes svg{display:none}}
+@media(min-width:841px) and (max-height:800px){#runPanel{padding:16px 21px;gap:14px}.stats>div{min-height:30px}.runSettings{padding-top:13px}.runSettings p{margin-top:9px}}
+@media(max-width:840px){
+ #runPanel{display:grid;grid-template-columns:min(38vw,182px) 1fr;grid-template-areas:"plot ttl" "plot pat" "plot stat";padding:12px 16px 13px;gap:7px 16px;align-items:center}
+ .plot{grid-area:plot}.patterns{grid-area:pat;padding:3px}.patterns button{height:26px;font-size:12px}
+ .runTitle{grid-area:ttl}.runTitle h2{font-size:14px}#phase{font-size:11px;padding:3px 7px}
+ .stats{grid-area:stat;border:none;display:flex;gap:12px;justify-content:space-between;align-items:center;padding:0;font-size:11px}
+ .stats>div{min-height:18px}.stats>div:nth-child(-n+2),.plotKey,.runSettings p{display:none}
+ .runSettings{position:absolute;top:112px;left:14px;margin:0;border:none;padding:5px 7px;background:#fffffff0;border:1px solid #dfe2e5;border-radius:7px}
+ .runSettings b{font-size:11px;margin-right:6px}
+ .runSettings .switch{width:26px;height:16px}.runSettings .switch:after{width:10px;height:10px}.runSettings .switch[aria-checked=true]:after{transform:translateX(10px)}
+ #runTools{bottom:14px}#runTools button{padding:0 9px}
+}
+@media(max-width:690px){.toolbar .modes button{padding:0 7px}}
+@media(max-width:490px){.toolbar .modes button{padding:0 5px;gap:2px}.toolbar .tools button{padding:0 4px}.toolbar .modes{gap:0}.toolbar .tools #full{width:26px}}
+@media(max-width:400px){.toolbar .modes button{padding:0 4px;font-size:11px}.toolbar .tools .sep{display:none}#runPanel{gap:6px 10px;padding:10px 11px}.stats{gap:5px}}
+@media(max-width:355px){.toolbar .modes button{padding:0 3px}.toolbar .tools button{padding:0 3px}.stats>div{gap:4px}.stats{font-size:10px}}
+@media(max-height:660px) and (max-width:840px){#runPanel{grid-template-columns:87px 1fr;gap:3px 12px;padding:6px 14px}.runSettings{top:100px}.patterns button{height:21px}}
+@media(max-height:470px) and (orientation:landscape){#runPanel{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><svg viewBox="0 0 36 36" class="logo" aria-hidden="true"><path fill="currentColor" d="M18 1 34 9.7 18 18.6 2 9.7zM2 13.6 16.4 21.6V35L2 27zm32 0V27l-14.4 8V21.6z"/><path d="M18 7.1 23.2 10 18 12.9 12.8 10Z" fill="#fff"/></svg>星光 4N</div>
+ <label class="sel"><span id="ver">V6.46</span><i data-i="down"></i><select id="version" aria-label="模型版本"><option value="6.46">V6.46 · 蓝牙示意</option><option value="6.45">V6.45 · 主板示意 / 6.45 外壳</option><option value="6.5">V6.5 · 仅展示结构</option></select></label>
+ <span class="sep"></span><h1>3D 拼装与运行 · 非官方示意版</h1>
+ <span class="spacer"></span>
+ <a href="./demo.mp4" class="link" target="_blank" rel="noopener noreferrer" aria-label="播放 36 秒示意视频" title="播放 36 秒示意视频"><i data-i="video"></i><span>演示视频</span></a>
+ <button class="link" id="help" aria-label="使用说明" title="使用说明"><i data-i="help"></i><span>使用说明</span></button>
+</header>
+<main id="view">
+ <canvas id="scene" tabindex="0" aria-label="三维拼装模型。拖动旋转，滚轮缩放，点击零件查看名称。"></canvas>
+ <svg id="lines" aria-hidden="true"></svg><div id="tags"></div>
+ <div id="loader">正在载入 3D 模型…</div>
+ <canvas id="axes" width="180" height="180" aria-hidden="true"></canvas>
+ <div class="toolbar">
+  <div class="modes panel" role="group" aria-label="显示模式">
+   <button data-mode="whole" aria-pressed="true"><i data-i="cube"></i>整机</button>
+   <button data-mode="run" id="run" title="整机运行演示" aria-label="整机运行演示" aria-pressed="false"><i data-i="run"></i>运行</button>
+   <button data-mode="apart" aria-pressed="false"><i data-i="layers"></i>爆炸图</button>
+   <button data-mode="steps" aria-pressed="false"><i data-i="steps"></i>分步拼装</button>
+   <button data-mode="motor" id="motor" title="查看光驱电机与传动" aria-pressed="false"><i data-i="motor"></i>电机</button>
+   <button data-mode="pcb" id="pcb" title="查看主板和 X 轴转接板" aria-pressed="false"><i data-i="pcb"></i>PCB</button>
+  </div>
+  <div class="tools panel">
+   <button id="labels" aria-label="零件标注" aria-pressed="true" title="零件标注"><i data-i="tag"></i><span>标注</span></button>
+   <button id="turn" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><i data-i="turn"></i><span>旋转</span></button>
+   <span class="sep"></span><button id="full" aria-label="展开视图" title="展开视图"><i data-i="full"></i></button>
+  </div>
+ </div>
+ <div class="zoom panel">
+  <button id="plus" title="放大" aria-label="放大"><i data-i="plus"></i></button><button id="minus" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+  <hr><button id="home" title="复位视角 (R)" aria-label="复位视角"><i data-i="reset"></i></button>
+ </div>
+ <div id="runTools" hidden class="panel modes" role="group" aria-label="运行视角">
+  <button data-run-view="0" aria-pressed="true">整机运行</button>
+  <button data-run-view="1" aria-pressed="false">雕刻特写</button>
+  <button data-run-view="2" aria-pressed="false">风扇特写</button>
+ </div>
+ <div id="driveTools" hidden class="panel modes" role="group" aria-label="电机视图">
+  <button data-drive="0" aria-pressed="true">电机特写</button>
+  <button data-drive="1" aria-pressed="false">X 轴滑块</button>
+  <button data-drive="2" aria-pressed="false">双 Y 轴</button>
+  <button data-drive="3" aria-pressed="false" id="wiring">排线</button>
+ </div>
+ <div id="pcbTools" hidden class="panel modes"><button id="loaded" aria-pressed="true">元件</button><button id="bare" aria-pressed="false">裸板</button><button id="boardWiring">排线</button><i class="sep"></i><button id="original"><i data-i="external"></i>接口示意</button></div>
+ <div class="hint" id="hint"><span><i data-i="drag"></i>拖动旋转</span><span><i data-i="mouse"></i>滚轮缩放</span><span><i data-i="pointer"></i>点击零件</span></div>
+ <label class="panel" id="spread" hidden>分解距离<input type="range" min="0" max="120" value="85" id="distance"><output for="distance">85%</output></label>
+ <div class="panel" id="inspect" hidden><b></b><em></em><button id="jump"></button><button id="clear" aria-label="取消选择"><i data-i="close"></i></button></div>
+</main>
+<aside id="assemblyPanel">
+ <div class="sidehead"><h2>装配步骤</h2><span class="count">共 8 步</span></div>
+ <p id="mobileInfo" hidden></p>
+ <div id="steps"></div>
+ <div class="sidefoot"><i data-i="parts"></i><div><b>显示辅助件</b><small>含 PCB、光轴、电机等</small></div><button id="hardware" role="switch" aria-checked="true" class="switch" aria-label="显示辅助件"></button></div>
+</aside>
+<aside id="runPanel" hidden>
+ <div class="runTitle"><h2>整机运行</h2><span id="phase"></span></div>
+ <div class="patterns" role="group" aria-label="选择雕刻图案">
+  <button data-pattern="0" aria-pressed="true">山水</button><button data-pattern="1" aria-pressed="false">星环</button><button data-pattern="2" aria-pressed="false">繁花</button>
+ </div>
+ <div class="plot">
+  <canvas width="800" height="620" id="toolpath" aria-label="模拟雕刻轨迹，深色为已雕刻部分，浅色为待雕刻部分"></canvas>
+  <div class="plotKey"><span>已雕刻</span><span>待雕刻</span><span>激光头</span></div>
+ </div>
+ <div class="stats">
+  <div><span>模拟坐标</span><b id="coordinates"></b></div>
+  <div><span>演示时间</span><b id="elapsed"></b></div>
+  <div><span>激光</span><b id="powerState"></b></div>
+  <div><span>风扇</span><b id="fanState"></b></div>
+ </div>
+ <div class="runSettings">
+  <div><b>外壳透视</b><button id="seeThrough" role="switch" aria-checked="true" class="switch" aria-label="整机外壳透视"></button></div>
+  <p>红光标出雕刻位置，换笔时熄光空移。叶轮以慢速示意，时间和轨迹仅用于演示。</p>
+ </div>
+</aside>
+<footer>
+ <button id="play" aria-label="播放拼装"><i data-i="play"></i><span>播放拼装</span></button>
+ <div class="controls"><button class="icon" id="prev" title="上一步 (←)" aria-label="上一步"><i data-i="prev"></i></button><button class="icon" id="next" title="下一步 (→)" aria-label="下一步"><i data-i="next"></i></button></div>
+ <div id="timeline"><div class="tracks"></div><div id="handle"></div><input type="range" id="seek" min="0" max="8" step=".001" value="0" aria-label="拼装进度"></div>
+ <div id="progress"><b>00</b> / 08</div>
+ <button class="icon" id="again" aria-label="重播当前步骤" title="重播当前步骤"><i data-i="replay"></i></button>
+ <label class="sel speed"><span>1×</span><i data-i="down"></i><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+</footer>
+</div>
+<dialog id="design">
+<h2><span id="desTitle"></span><button class="icon" id="closeDesign" aria-label="关闭接口示意"><i data-i="close"></i></button></h2>
+<img id="eda" alt="电机、转接板、风扇和激光头的接口示意">
+<p>接口关系仅用于理解动画。示意图未提供针脚顺序、极性或焊接参数。</p>
+<p id="edaver"></p>
+</dialog>
+<dialog id="instructions">
+<h2>使用说明 <button class="icon" id="close" aria-label="关闭说明"><i data-i="close"></i></button></h2>
+<h3>查看结构</h3><p>拖动旋转，滚轮或双指缩放，右键拖动或双指平移。点选零件可跳到它的装配步骤，点击空白取消选择。切换到爆炸图可调整分解距离。</p>
+<h3>整机运行</h3><p>点「运行」模拟在木片上雕刻图案。可选择山水、星环或繁花。红点表示雕刻，蓝点表示空移或待机。拖动进度条可回看刻痕，左右键切换整机、雕刻和风扇视角。整机视角可切换外壳透视，特写会隐藏遮挡的外壳。图案、光束和转速仅作动画演示，网页不连接设备。</p>
+<h3>跟随拼装</h3><p>点击播放连续演示，点选某一步可单独回放。拖动底部进度条可慢看细节。空格播放或暂停，方向键切换步骤，R 键复位视角。</p>
+<h3>选择主板版本</h3><p>公开版使用程序绘制的示意零件和电路板。V6.46 显示蓝牙模块，V6.45 省略该模块，V6.5 仅演示结构。</p>
+<h3>光驱电机与传动</h3><p>点「电机」查看丝杆旋转，切换到 X 轴滑块或双 Y 轴查看传动。底部可暂停、变速或拖动观察。点选装配步骤可返回拼装。</p>
+<p>三台光驱电机共用同一动画模型，行程、丝杆与安装方式仅作演示。</p>
+<h3>查看排线与引线</h3><p>「电机」或「PCB」下点「排线」，可查看四条排线和两组红黑引线。点线缆或标签放大两端接口，点击下方关闭按钮返回全景。白色 100 mm 反向软排线连接 CN12 与 CN1，琥珀色为三条电机软排线。双 Y 轴带动横梁时，转接板和 X 电机一起移动，白色排线随之回弯。爆炸图中各插头断开。</p>
+<p>激光头引线接 CN7，随滑块和横梁移动。点「激光头引线」后可以继续播放或拖动进度条，观察弯曲变化。风扇引线接 U10，位置固定。引线的长度、线色和弯曲形状为示意，实物请核对接口和极性。</p>
+<p>电机自带排线的长度、折弯和触点颜色为示意。实际接触面请按配套电机和插座核对。V6.5 缺少主板工程，仅显示电机自由端。</p>
+<h3>查看 PCB</h3><p>可切换元件和裸板，打开接口示意查看各部件的连接关系。板型、插座和走线均为示意。</p>
+<h3>模型范围</h3><p>本站为独立开发的交互式示意程序，不包含原作打印网格与 PCB 工程。请勿用作实物加工、接线或调试依据。原作请见作者的<a href="https://b23.tv/mW4b2cy" target="_blank" rel="noopener noreferrer">组装视频</a>。</p>
+<p class="foot">原作　<a href="https://makerworld.com.cn/zh/models/1834602-xing-guang-4nmi-ni-ji-guang-diao-ke-ji" target="_blank" rel="noopener noreferrer">流浪的星星 · MakerWorld <i data-i="external"></i></a><br>原作素材权利归原作者。<a href="https://github.com/M0Yi/xingguang-4n-simulator" target="_blank" rel="noopener noreferrer">查看开源代码</a>。</p>
+</dialog>
+<script>/*APP*/</script>
+</body>
+</html>
