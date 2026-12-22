@@ -1,10 +1,21 @@
 # 星光 4N · 迷你激光雕刻机 3D 演示
 
-[直接运行](https://m0yi.github.io/xingguang-4n-simulator/#run) · [分步拼装](https://m0yi.github.io/xingguang-4n-simulator/) · [排线与引线](https://m0yi.github.io/xingguang-4n-simulator/#cables) · [观看 36 秒视频](https://m0yi.github.io/xingguang-4n-simulator/demo.mp4)
+[观看八步拼装视频](https://m0yi.github.io/xingguang-4n-simulator/assembly.html) · [下载拼装 MP4](https://m0yi.github.io/xingguang-4n-simulator/assembly.mp4) · [直接运行](https://m0yi.github.io/xingguang-4n-simulator/#run) · [分步拼装](https://m0yi.github.io/xingguang-4n-simulator/) · [排线与引线](https://m0yi.github.io/xingguang-4n-simulator/#cables) · [观看整机运行视频](https://m0yi.github.io/xingguang-4n-simulator/demo.mp4)
 
 一个用 Three.js 编写的非官方交互演示。在浏览器中观察双轴传动、激光头走线和风扇叶轮，并在虚拟木片上模拟雕刻。程序不连接硬件。
 
 ![公开版运行画面](docs/preview.png)
+
+## 拼装视频
+
+[分章节播放](https://m0yi.github.io/xingguang-4n-simulator/assembly.html) · 2 分 01 秒 · 1080p · 30 帧/秒。视频按八步展示 28 个装配动作。橙点指示当前零件，虚线箭头标出移动方向。网页支持点击步骤跳转，MP4 也内嵌章节标记。
+
+| 起点 | 步骤 | 起点 | 步骤 |
+| --- | --- | --- | --- |
+| 00:03 | 激光头滑块 | 00:56 | 侧框、风扇与排线 |
+| 00:11 | X 轴传动 | 01:29 | 格栅与饰条 |
+| 00:24 | 转接板与导向件 | 01:37 | 前后窗框 |
+| 00:40 | 底框与主板接线 | 01:49 | 顶盖与检查 |
 
 ## 体验
 
@@ -15,7 +26,7 @@
 
 ## 本地开发
 
-使用支持 WebGL 2 的浏览器。仓库内的 `docs/index.html` 已内嵌网页代码与 Three.js，直接打开就能使用 3D 演示。播放视频时需要同目录的 `demo.mp4`。
+使用支持 WebGL 2 的浏览器。仓库内的 `docs/index.html` 已内嵌网页代码与 Three.js，直接打开就能使用 3D 演示。离线观看视频时请保留整个 `docs` 目录。
 
 修改源码后用 Node.js 22 和 npm 重新构建。
 

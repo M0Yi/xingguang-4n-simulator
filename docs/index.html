@@ -161,6 +161,9 @@ dialog{width:min(485px,92vw);border:0;border-radius:20px;padding:26px 29px;color
 @media(max-width:355px){.toolbar .modes button{padding:0 3px}.toolbar .tools button{padding:0 3px}.stats>div{gap:4px}.stats{font-size:10px}}
 @media(max-height:660px) and (max-width:840px){#runPanel{grid-template-columns:87px 1fr;gap:3px 12px;padding:6px 14px}.runSettings{top:100px}.patterns button{height:21px}}
 @media(max-height:470px) and (orientation:landscape){#runPanel{display:none}}
+.build-film{background:#fff0e6;color:#c3490c}
+@media(max-width:1000px) and (min-width:841px){header{gap:9px;padding:0 15px}header h1{font-size:13px}header .link{font-size:13px;padding:0 5px}}
+@media(max-width:390px){header{gap:5px;padding:0 10px}.link{padding:0 4px}}
 </style>
 </head>
 <body>
@@ -170,7 +173,8 @@ dialog{width:min(485px,92vw);border:0;border-radius:20px;padding:26px 29px;color
  <label class="sel"><span id="ver">V6.46</span><i data-i="down"></i><select id="version" aria-label="模型版本"><option value="6.46">V6.46 · 蓝牙示意</option><option value="6.45">V6.45 · 主板示意 / 6.45 外壳</option><option value="6.5">V6.5 · 仅展示结构</option></select></label>
  <span class="sep"></span><h1>3D 拼装与运行 · 非官方示意版</h1>
  <span class="spacer"></span>
- <a href="./demo.mp4" class="link" target="_blank" rel="noopener noreferrer" aria-label="播放 36 秒示意视频" title="播放 36 秒示意视频"><i data-i="video"></i><span>演示视频</span></a>
+ <a href="./assembly.html" class="link build-film" target="_blank" rel="noopener noreferrer" aria-label="观看八步拼装视频" title="八步拼装视频"><i data-i="video"></i><span>拼装视频</span></a>
+ <a href="./demo.mp4" class="link" target="_blank" rel="noopener noreferrer" aria-label="播放 36 秒运行视频" title="播放 36 秒运行视频"><i data-i="run"></i><span>运行视频</span></a>
  <button class="link" id="help" aria-label="使用说明" title="使用说明"><i data-i="help"></i><span>使用说明</span></button>
 </header>
 <main id="view">
